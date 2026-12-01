@@ -10,6 +10,7 @@ import "core:strconv"
 
 // int -> (part1, part2)
 run_funcs := [25][2]proc(string, bool) {
+    1 = {day1_part1_impl, day1_part2_impl},
     // @Append newly-created day funcs here
 }
 
