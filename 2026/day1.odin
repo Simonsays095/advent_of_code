@@ -1,3 +1,4 @@
+#+feature global-context
 package main
 
 import "core:fmt"
@@ -6,7 +7,14 @@ import "core:slice"
 
 import "utils"
 
-day1_part1_impl::proc(inputFile: string, verbose: bool = true) {
+@(init)
+@(private="file")
+register :: proc() {
+    register_funcs(1, part1, part2)
+}
+
+@(private="file")
+part1: Solution_Func: proc(inputFile: string, verbose: bool = true) {
     lines := utils.read_by_lines(inputFile)
     defer delete(lines)
 
@@ -41,7 +49,8 @@ day1_part1_impl::proc(inputFile: string, verbose: bool = true) {
     }
 }
 
-day1_part2_impl::proc(inputFile: string, verbose: bool = true) {
+@(private="file")
+part2: Solution_Func: proc(inputFile: string, verbose: bool = true) {
     lines := utils.read_by_lines(inputFile)
     defer delete(lines)
 

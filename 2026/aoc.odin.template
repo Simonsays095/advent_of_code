@@ -1,10 +1,23 @@
+#+feature global-context
 package main
 
 import "core:fmt"
 import "utils"
 
-dayDAY_NUM_part1_impl::proc(inputFile: string, verbose: bool = true) {
+@(init)
+@(private="file")
+register :: proc() {
+    register_funcs(DAY_NUM, part1, part2)
 }
 
-dayDAY_NUM_part2_impl::proc(inputFile: string, verbose: bool = true) {
+@(private="file")
+part1: Solution_Func: proc(inputFile: string, verbose: bool = true) {
+    lines := utils.read_by_lines(inputFile)
+    defer delete(lines)
+}
+
+@(private="file")
+part2: Solution_Func: proc(inputFile: string, verbose: bool = true) {
+    lines := utils.read_by_lines(inputFile)
+    defer delete(lines)
 }
