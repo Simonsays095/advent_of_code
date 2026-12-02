@@ -1,5 +1,6 @@
 package main
 
+import "core:debug/trace"
 import "utils"
 
 import "core:flags"
@@ -22,15 +23,16 @@ new_day :: proc(day_num: int) {
     // Copy aoc.odin.template to a new file for building into the harness, copying in the day number
     str := utils.read("aoc.odin.template")
     defer delete(str, context.allocator)
-    new_str, _ := strings.replace_all(str, "DAY_NUM", numStr)
-    err := os.write_entire_file_from_string(strings.concatenate({"day",numStr,".odin"}), new_str)
+    new_str, alloc := strings.replace_all(str, "DAY_NUM", numStr)
+    defer if alloc {delete(new_str)}
+    err := os.write_entire_file_from_string(fmt.tprintf("day%d.odin", day_num), new_str)
     if err != nil {
         fmt.println("Error while writing new file")
     }
 
     // Create empty input files
-    err = os.write_entire_file_from_string(strings.concatenate({"day", numStr, "_example.input"}), {})
-    err = os.write_entire_file_from_string(strings.concatenate({"day", numStr, ".input"}), {})
+    err = os.write_entire_file_from_string(fmt.tprintf("day%d_example.input", day_num), {})
+    err = os.write_entire_file_from_string(fmt.tprintf("day%d.input", day_num), {})
 }
 
 CMDFlagOptions :: struct {
@@ -41,6 +43,14 @@ CMDFlagOptions :: struct {
 }
 
 main :: proc() {
+    when ODIN_DEBUG {
+        track: trace.Tracking_Allocator
+        trace.tracking_allocator_init(&track, context.allocator)
+        context.allocator = trace.tracking_allocator(&track)
+
+        defer trace.tracking_allocator_destroy(&track)
+        defer trace.tracking_allocator_print_results(&track)
+    }
     // Interpret command-line arguments:
     // ./2026.exe <day_num> [-part <part_num>] [-input <filename>]
     // ./2026.exe <day_num> [-create]
@@ -51,9 +61,7 @@ main :: proc() {
     flags.parse_or_exit(&opt, os.args, .Odin)
     assert(!opt.create || (opt.part == 1 && len(opt.input) == 0))
     if !opt.create && len(opt.input) == 0 {
-        dayNumStrBuf : [4]byte
-        dayNumStr := strconv.write_int(dayNumStrBuf[:], i64(opt.day_num), 10)
-        opt.input = strings.concatenate({"day", dayNumStr, "_example.input"})
+        opt.input = fmt.tprintf("day%d_example.input", opt.day_num)
     }
 
     if opt.create {

@@ -5,28 +5,27 @@ import "core:os"
 import "core:strings"
 import "core:time"
 
-read :: proc(filepath: string) -> (contents: string) {
-    data, err := os.read_entire_file(filepath, context.allocator)
+read :: proc(filepath: string, allocator := context.allocator) -> (contents: string) {
+    data, err := os.read_entire_file(filepath, allocator)
     if err != nil {
         fmt.println("Error opening file:", filepath)
         return
     }
 
-    contents = string(data[:])
+    contents = string(data)
     return
 }
 
-read_by_lines :: proc(filepath: string) -> (ret: [dynamic]string) {
-	data, err := os.read_entire_file(filepath, context.allocator)
+read_by_lines :: proc(filepath: string, allocator := context.allocator) -> []string {
+	data, err := os.read_entire_file(filepath, allocator)
+    defer delete(data)
 	if err != nil {
         fmt.println("Error opening file:", filepath)
-		return
+		return nil
 	}
 
 	it := string(data)
-    lines := strings.split_lines(it)
-    append(&ret, ..lines)
-    return
+    return strings.split_lines(it, allocator)
 }
 
 benchmark :: proc(f: proc(string, bool), fileName: string, iters: int) {

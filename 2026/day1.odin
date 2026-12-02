@@ -55,6 +55,7 @@ part2: Solution_Func: proc(inputFile: string, verbose: bool = true) {
     defer delete(lines)
 
     vals: map[string]int = {}
+    defer delete(vals)
     for line in lines {
         if line not_in vals {
             vals[line] = 0
@@ -64,6 +65,7 @@ part2: Solution_Func: proc(inputFile: string, verbose: bool = true) {
 
     PairEntry :: struct { key: string, val: int}
     pairs := make([dynamic]PairEntry, 0, len(vals))
+    defer delete(pairs)
     for val, count in vals {
         append(&pairs, PairEntry{val, count})
     }
